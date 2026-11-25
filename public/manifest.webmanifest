@@ -1,0 +1,17 @@
+{
+  "name": "SourceCheck",
+  "short_name": "SourceCheck",
+  "description": "Verify references, find open-access sources, and avoid AI-invented citations.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

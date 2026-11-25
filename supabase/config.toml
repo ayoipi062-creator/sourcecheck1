@@ -1,0 +1,8 @@
+[functions.check-reference]
+verify_jwt = false
+
+[functions.search-sources]
+verify_jwt = false
+
+[functions.ai-summary]
+verify_jwt = false

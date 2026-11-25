@@ -1,0 +1,17 @@
+{
+  "projectId": "73162404",
+  "functions": {
+    "ai-summary": {
+      "hasChanged": false,
+      "hash": "cd42fbb9d8207b218a98293efde3b2f75d8de9b6491425fa5781e3f51af41272"
+    },
+    "check-reference": {
+      "hasChanged": false,
+      "hash": "49cdeae6964210b84271b15f7f94bed61be3952e4a6680d7c5da4d3f4f03e806"
+    },
+    "search-sources": {
+      "hasChanged": false,
+      "hash": "b47c29583664ac9c7392491ee4d8043f5f3ccbe35d7986ec7c8f9d3373c936c2"
+    }
+  }
+}
