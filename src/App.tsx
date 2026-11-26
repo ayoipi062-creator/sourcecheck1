@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { ShieldCheck, Search, FolderOpen, Heart, BookOpen, GraduationCap, Sun, Moon } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import CheckScreen from '@/screens/CheckScreen';
 import SearchScreen from '@/screens/SearchScreen';
 import ProjectsScreen from '@/screens/ProjectsScreen';
@@ -175,6 +176,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <Analytics />
     </div>
   );
 }
