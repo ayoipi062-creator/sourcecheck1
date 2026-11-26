@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { ShieldCheck, Search, FolderOpen, Heart, BookOpen, GraduationCap, Sun, Moon } from 'lucide-react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import CheckScreen from '@/screens/CheckScreen';
 import SearchScreen from '@/screens/SearchScreen';
 import ProjectsScreen from '@/screens/ProjectsScreen';
@@ -84,6 +85,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-ink-50 dark:bg-ink-900 text-ink-900 dark:text-ink-100 flex flex-col transition-colors duration-300">
+      <SpeedInsights />
       {/* Top bar */}
       <header
         className={`sticky top-0 z-30 transition-all duration-300 ${
