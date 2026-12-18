@@ -166,6 +166,8 @@ export default function App() {
           </div>
           <div className="flex items-center gap-4 text-xs text-ink-400 dark:text-ink-500">
             <span>Free for students, everywhere.</span>
+            <a href="https://github.com/ayoipi062-creator/sourcecheck1" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-brand-600 dark:hover:text-brand-400 transition-colors">GitHub</a>
+            <a href="#/learn" className="font-medium hover:text-brand-600 dark:hover:text-brand-400 transition-colors">How it works</a>
             <a
               href="#/support"
               className="inline-flex items-center gap-1 text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium transition-colors"
