@@ -45,7 +45,7 @@ async function generateSummary(source: any): Promise<string> {
       },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 300 },
+        generationConfig: { temperature: 0.3, maxOutputTokens: 1024 },
       }),
     },
   );
@@ -54,7 +54,7 @@ async function generateSummary(source: any): Promise<string> {
     throw new Error(`AI service error (${res.status}). ${t}`);
   }
   const json = await res.json();
-  const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const text = (json?.candidates?.[0]?.content?.parts ?? []).map((part: { text?: string }) => part.text ?? "").join("");
   if (!text) throw new Error("The AI service returned no summary. Please try again.");
   return text.trim();
 }
