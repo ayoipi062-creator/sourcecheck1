@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks, Copy, Check, History, Database, FileSearch, BadgeCheck } from 'lucide-react';
+import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks, Copy, Check, History, Database, FileSearch, BadgeCheck, ShieldCheck, Zap, BookOpen, FolderOpen, Sparkles, Globe } from 'lucide-react';
 import { checkReference } from '@/lib/api';
 import type { CheckResult } from '@/lib/types';
 import SourceCard from '@/components/SourceCard';
@@ -291,6 +291,54 @@ export default function CheckScreen() {
             </div>
           ))}
         </div>
+      )}
+
+      {!result && batchResults.length === 0 && !loading && (
+        <>
+          <div className="text-center pt-4">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-ink-900 dark:text-ink-100 tracking-tight">Everything a student needs</h2>
+            <p className="text-ink-500 dark:text-ink-400 mt-2">Built for essays, final-year projects and AI-generated reference lists.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {[
+              { icon: ShieldCheck, title: 'Fake citation detector', text: 'Catch references invented by AI before your lecturer does.' },
+              { icon: ListChecks, title: 'Whole reference list', text: 'Paste up to 20 references at once and check them all.' },
+              { icon: BookOpen, title: 'Copy-ready citations', text: 'APA and BibTeX copied in one tap, from verified data.' },
+              { icon: Globe, title: 'Free full text finder', text: 'See instantly if a free PDF of the paper exists.' },
+              { icon: FolderOpen, title: 'Save to projects', text: 'Keep verified sources organised for each assignment.' },
+              { icon: Sparkles, title: 'AI summaries', text: 'Understand a saved paper fast, in plain words.' },
+            ].map((f) => (
+              <div key={f.title} className="rounded-3xl bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 p-5 shadow-soft hover:shadow-card hover:border-brand-300 dark:hover:border-brand-700 transition-all">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-500 flex items-center justify-center mb-3">
+                  <f.icon className="w-5 h-5 text-white" />
+                </div>
+                <p className="font-extrabold text-ink-900 dark:text-ink-100">{f.title}</p>
+                <p className="text-sm text-ink-500 dark:text-ink-400 mt-1 leading-relaxed">{f.text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-[2rem] bg-ink-900 dark:bg-ink-800 text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <Zap className="w-8 h-8 text-emerald-400 shrink-0" />
+            <div>
+              <p className="text-lg font-extrabold">Used AI for your references? Check them before you submit.</p>
+              <p className="text-sm text-ink-300 mt-1">AI tools invent papers that look real. One fake reference can cost you marks — checking takes seconds.</p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-xl font-extrabold text-ink-900 dark:text-ink-100">Questions</h2>
+            {[
+              ['Is SourceCheck free?', 'Yes. Checking, searching, projects and citations are free, with no sign-up.'],
+              ['Where does the data come from?', 'Crossref, OpenAlex, Semantic Scholar and Unpaywall — real research databases, never AI guesses.'],
+              ['What if my reference is not found?', 'It may be invented, mistyped, or too new. Search the title in the Find tab before using it.'],
+              ['Can I check a whole reference list?', 'Yes — switch to Whole reference list and paste up to 20 references at once.'],
+            ].map(([q, a]) => (
+              <details key={q} className="rounded-2xl bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 px-5 py-4">
+                <summary className="font-bold text-ink-900 dark:text-ink-100 cursor-pointer">{q}</summary>
+                <p className="text-sm text-ink-500 dark:text-ink-400 mt-2 leading-relaxed">{a}</p>
+              </details>
+            ))}
+          </div>
+        </>
       )}
 
       {history.length > 0 && !loading && (
