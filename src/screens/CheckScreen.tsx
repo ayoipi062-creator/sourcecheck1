@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap } from 'lucide-react';
+import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks } from 'lucide-react';
 import { checkReference } from '@/lib/api';
 import type { CheckResult } from '@/lib/types';
 import SourceCard from '@/components/SourceCard';
@@ -10,6 +10,36 @@ export default function CheckScreen() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [batchMode, setBatchMode] = useState(false);
+  const [batchResults, setBatchResults] = useState<CheckResult[]>([]);
+  const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null);
+
+  function splitReferences(text: string): string[] {
+    const byBlank = text.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+    const parts = byBlank.length > 1 ? byBlank : text.split('\n').map((s) => s.trim()).filter(Boolean);
+    return parts.map((s) => s.replace(/^\d+[.)]\s*/, '')).slice(0, 20);
+  }
+
+  async function onBatchCheck() {
+    const refs = splitReferences(query);
+    if (refs.length === 0) return;
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    setBatchResults([]);
+    setBatchProgress({ done: 0, total: refs.length });
+    const out: CheckResult[] = [];
+    for (const ref of refs) {
+      try {
+        out.push(await checkReference(ref));
+      } catch {
+        out.push({ status: 'not_found', source: null, query: ref, message: 'Check failed for this reference. Please try it on its own.' });
+      }
+      setBatchResults([...out]);
+      setBatchProgress({ done: out.length, total: refs.length });
+    }
+    setLoading(false);
+  }
 
   async function onCheck() {
     if (!query.trim()) return;
@@ -69,7 +99,7 @@ export default function CheckScreen() {
           Check a reference
         </h1>
         <p className="text-base text-ink-500 dark:text-ink-400 mt-2 max-w-md mx-auto leading-relaxed">
-          Paste a citation, a DOI, or a title. We check it against real research databases and tell you if it actually exists.
+          Paste one citation — or your whole reference list. We check each one against real research databases and flag the ones that don't exist.
         </p>
         <div className="flex items-center justify-center gap-2 mt-4">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
@@ -81,6 +111,16 @@ export default function CheckScreen() {
         </div>
       </div>
 
+      {/* Mode toggle */}
+      <div className="flex items-center justify-center gap-2">
+        <button onClick={() => setBatchMode(false)} className={`px-4 py-2 rounded-full text-sm font-bold border-2 transition-colors ${!batchMode ? 'bg-brand-600 text-white border-brand-600' : 'bg-white dark:bg-ink-800 text-ink-500 dark:text-ink-400 border-ink-200 dark:border-ink-700'}`}>
+          One reference
+        </button>
+        <button onClick={() => setBatchMode(true)} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold border-2 transition-colors ${batchMode ? 'bg-brand-600 text-white border-brand-600' : 'bg-white dark:bg-ink-800 text-ink-500 dark:text-ink-400 border-ink-200 dark:border-ink-700'}`}>
+          <ListChecks className="w-4 h-4" /> Whole reference list
+        </button>
+      </div>
+
       {/* Input */}
       <div className="space-y-3">
         <div className="relative group">
@@ -88,10 +128,10 @@ export default function CheckScreen() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onCheck();
+              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) (batchMode ? onBatchCheck() : onCheck());
             }}
-            rows={3}
-            placeholder="e.g. Smith, J. (2023). The impact of mobile learning. Journal of Educational Technology. 10.1234/abc123"
+            rows={batchMode ? 10 : 3}
+            placeholder={batchMode ? 'Paste your whole reference list — one reference per line, or separated by a blank line. Up to 20 at a time.' : 'e.g. Smith, J. (2023). The impact of mobile learning. Journal of Educational Technology. 10.1234/abc123'}
             className="w-full px-4 py-3.5 rounded-2xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 text-sm leading-relaxed text-ink-900 dark:text-ink-100 transition-all duration-200 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100 dark:focus:ring-brand-900/40 resize-none shadow-soft placeholder:text-ink-300 dark:placeholder:text-ink-500"
           />
         </div>
@@ -100,17 +140,17 @@ export default function CheckScreen() {
             Press <kbd className="px-1.5 py-0.5 rounded-md bg-ink-100 dark:bg-ink-800 text-ink-500 dark:text-ink-400 font-mono text-xs border border-ink-200 dark:border-ink-700">Ctrl+Enter</kbd> to check
           </p>
           <button
-            onClick={onCheck}
+            onClick={batchMode ? onBatchCheck : onCheck}
             disabled={loading || !query.trim()}
             className="ml-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold text-sm shadow-lift hover:shadow-glow disabled:opacity-40 disabled:shadow-none transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Checking...
+                <Loader2 className="w-4 h-4 animate-spin" /> {batchMode && batchProgress ? `Checking ${batchProgress.done}/${batchProgress.total}...` : 'Checking...'}
               </>
             ) : (
               <>
-                <ShieldCheck className="w-4 h-4" /> Check it
+                <ShieldCheck className="w-4 h-4" /> {batchMode ? 'Check all' : 'Check it'}
                 <ArrowRight className="w-4 h-4 -ml-0.5" />
               </>
             )}
@@ -181,6 +221,39 @@ export default function CheckScreen() {
           )}
         </div>
       )}
+      {/* Batch results */}
+      {batchMode && batchResults.length > 0 && (
+        <div className="space-y-3 animate-fade-up">
+          <div className="flex flex-wrap gap-2">
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              {batchResults.filter((r) => r.status === 'found').length} found
+            </span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+              {batchResults.filter((r) => r.status === 'partial').length} partial
+            </span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800">
+              {batchResults.filter((r) => r.status === 'not_found').length} not found — check these before you submit
+            </span>
+          </div>
+          {batchResults.map((r, i) => {
+            const c = statusConfig[r.status];
+            return (
+              <div key={i} className={`flex items-start gap-3 p-4 rounded-2xl border-2 ${c.bg} ${c.border}`}>
+                <c.icon className={`w-5 h-5 mt-0.5 shrink-0 ${c.iconColor}`} />
+                <div className="flex-1 min-w-0">
+                  <p className={`font-bold text-sm ${c.titleColor}`}>{i + 1}. {c.label}</p>
+                  <p className="text-sm text-ink-700 dark:text-ink-300 mt-0.5 leading-relaxed break-words">
+                    {r.source ? r.source.title : r.query}
+                  </p>
+                  {r.source?.doi && <p className="text-xs text-ink-400 dark:text-ink-500 font-mono mt-1">DOI: {r.source.doi}</p>}
+                  {r.status === 'not_found' && <p className="text-xs text-ink-500 dark:text-ink-400 mt-1">No match in Crossref/OpenAlex. It may be invented, mistyped, or too new.</p>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
     </div>
   );
 }
