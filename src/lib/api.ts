@@ -1,8 +1,10 @@
 import { getDeviceId } from './store';
 import type { CheckResult, SearchResult, AiSummaryResult, VerifiedSource } from './types';
 
-const fnBase = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Vercel's Supabase integration provides NEXT_PUBLIC_* names; local .env uses VITE_*.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const fnBase = `${supabaseUrl}/functions/v1`;
 
 async function callFn<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${fnBase}/${path}`, {
