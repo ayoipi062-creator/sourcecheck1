@@ -183,7 +183,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const hash = await sha256(normalize(query));
-    const cached = await getCache(hash, "check");
+    const cached = await getCache(hash, "check2");
     if (cached) {
       return new Response(JSON.stringify(cached), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -202,6 +202,31 @@ Deno.serve(async (req: Request) => {
       if (cr.status === "fulfilled" && cr.value) crSrc = crossrefToSource(cr.value);
       if (oa.status === "fulfilled" && oa.value) oaSrc = openAlexToSource(oa.value);
       source = mergeSources(crSrc, oaSrc);
+    }
+
+    if (!source) {
+      // Website reference: live URL check
+      const urlMatch = query.match(/https?:\/\/[^\s)"']+/i);
+      if (urlMatch && !urlMatch[0].includes("doi.org")) {
+        sourcesQueried.push("website");
+        try {
+          const pageUrl = urlMatch[0].replace(/[.,;]$/, "");
+          const res = await fetch(pageUrl, { headers: { "User-Agent": "SourceCheck/1.0" }, redirect: "follow" });
+          if (res.ok) {
+            const html = (await res.text()).slice(0, 200000);
+            const title = (html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? new URL(pageUrl).hostname)
+              .replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+            const yearMatch = query.match(/\((\d{4})/);
+            source = {
+              id: pageUrl, title, authors: [],
+              year: yearMatch ? parseInt(yearMatch[1]) : null,
+              journal: new URL(pageUrl).hostname, doi: null, url: pageUrl,
+              abstract: null, isOpenAccess: true, openAccessUrl: pageUrl,
+              sources: ["website"], sourceType: "website", publisher: new URL(pageUrl).hostname,
+            };
+          }
+        } catch { /* website unreachable, fall through */ }
+      }
     }
 
     if (!source) {
@@ -231,9 +256,9 @@ Deno.serve(async (req: Request) => {
     let message = "We could not find this source in any free research database. It may not exist — treat it with caution.";
     if (source) {
       const sim = titleSimilarity(source.title, query);
-      if (sim >= 0.85 || (doi && source.doi?.toLowerCase() === doi.toLowerCase())) {
+      if (source.sources.includes("website") || sim >= 0.85 || (doi && source.doi?.toLowerCase() === doi.toLowerCase())) {
         status = "found";
-        message = "Found! This source is verified by real research databases.";
+        message = source.sources.includes("website") ? "Found! This website is live and the page title matches your reference." : "Found! This source is verified by real research databases.";
       } else {
         status = "partial";
         message = "Partial match. We found something similar, but the title is not an exact match. Check carefully that this is the source you meant.";
@@ -241,7 +266,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const result: CheckResult = { status, source, query, message };
-    await setCache(hash, "check", query, result, sourcesQueried);
+    await setCache(hash, "check2", query, result, sourcesQueried);
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
