@@ -92,7 +92,7 @@ export default function App() {
             : 'bg-white/60 dark:bg-ink-900/60 backdrop-blur-md border-b border-transparent'
         }`}
       >
-        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
           <button
             onClick={() => go('check')}
             className="flex items-center gap-2 font-extrabold text-lg text-brand-700 dark:text-brand-400 shrink-0 group"
@@ -146,7 +146,7 @@ export default function App() {
       </header>
 
       {/* Content */}
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         <div key={nav.route + (nav.param ?? '')} className="animate-fade-up">
           {nav.route === 'check' && <CheckScreen />}
           {nav.route === 'search' && <SearchScreen />}
@@ -159,15 +159,13 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-ink-200/60 dark:border-ink-700/60 bg-white/50 dark:bg-ink-900/50 backdrop-blur-sm transition-colors duration-300">
-        <div className="max-w-3xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm text-ink-400 dark:text-ink-500">
             <BookOpen className="w-4 h-4 text-brand-500" />
             <span>Citations from verified databases — never from AI guesses.</span>
           </div>
           <div className="flex items-center gap-4 text-xs text-ink-400 dark:text-ink-500">
             <span>Free for students, everywhere.</span>
-            <a href="https://github.com/ayoipi062-creator/sourcecheck1" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-brand-600 dark:hover:text-brand-400 transition-colors">GitHub</a>
-            <a href="#/learn" className="font-medium hover:text-brand-600 dark:hover:text-brand-400 transition-colors">How it works</a>
             <a
               href="#/support"
               className="inline-flex items-center gap-1 text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium transition-colors"
