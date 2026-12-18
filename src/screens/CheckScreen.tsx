@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks, Copy, Check, History } from 'lucide-react';
 import { checkReference } from '@/lib/api';
 import type { CheckResult } from '@/lib/types';
 import SourceCard from '@/components/SourceCard';
 import SaveToProject from '@/components/SaveToProject';
+import { formatCitation } from '@/lib/cite';
 
 export default function CheckScreen() {
   const [query, setQuery] = useState('');
@@ -13,6 +14,19 @@ export default function CheckScreen() {
   const [batchMode, setBatchMode] = useState(false);
   const [batchResults, setBatchResults] = useState<CheckResult[]>([]);
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('sc-history') ?? '[]'); } catch { return []; }
+  });
+  useEffect(() => { localStorage.setItem('sc-history', JSON.stringify(history.slice(0, 5))); }, [history]);
+  function remember(q: string) { setHistory((h) => [q, ...h.filter((x) => x !== q)].slice(0, 5)); }
+  async function copyText(label: string, text: string) {
+    try { await navigator.clipboard.writeText(text); setCopied(label); setTimeout(() => setCopied(null), 2000); } catch { /* clipboard unavailable */ }
+  }
+  function bibtex(src: NonNullable<CheckResult['source']>) {
+    const key = `${(src.authors[0] ?? 'source').split(' ').pop()?.toLowerCase() ?? 'source'}${src.year ?? ''}`;
+    return `@article{${key},\n  title = {${src.title}},\n  author = {${src.authors.join(' and ')}},\n  year = {${src.year ?? ''}},\n  journal = {${src.journal ?? ''}},\n  doi = {${src.doi ?? ''}}\n}`;
+  }
 
   function splitReferences(text: string): string[] {
     const byBlank = text.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
@@ -49,6 +63,7 @@ export default function CheckScreen() {
     try {
       const r = await checkReference(query);
       setResult(r);
+      remember(query.trim());
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
     } finally {
@@ -96,7 +111,7 @@ export default function CheckScreen() {
           <ShieldCheck className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-3xl font-extrabold text-ink-900 dark:text-ink-100 tracking-tight">
-          Check a reference
+          Is this reference real?
         </h1>
         <p className="text-base text-ink-500 dark:text-ink-400 mt-2 max-w-md mx-auto leading-relaxed">
           Paste one citation — or your whole reference list. We check each one against real research databases and flag the ones that don't exist.
@@ -108,6 +123,11 @@ export default function CheckScreen() {
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-ink-100 dark:bg-ink-800 text-ink-500 dark:text-ink-400">
             Free & instant
           </span>
+        </div>
+        <p className="text-xs text-ink-400 dark:text-ink-500 mt-3">Checked against Crossref · OpenAlex · Semantic Scholar · Unpaywall — 250M+ real papers</p>
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+          <button onClick={() => { setBatchMode(false); setQuery('10.1038/171737a0'); }} className="px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 text-ink-600 dark:text-ink-300 hover:border-brand-400 transition-colors">Try a real DOI</button>
+          <button onClick={() => { setBatchMode(false); setQuery('Johnson, M. (2024). The secret effects of moonlight on student grades. Journal of Imaginary Studies. 10.9999/fake123'); }} className="px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 text-ink-600 dark:text-ink-300 hover:border-red-400 transition-colors">Try a fake citation</button>
         </div>
       </div>
 
@@ -194,8 +214,30 @@ export default function CheckScreen() {
           {result.source && (
             <div className="space-y-3 animate-fade-up" style={{ animationDelay: '0.1s' }}>
               <SourceCard source={result.source} />
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  ['Title', !!result.source.title],
+                  ['Authors', result.source.authors.length > 0],
+                  ['Year', !!result.source.year],
+                  ['DOI', !!result.source.doi],
+                  ['Free full text', result.source.isOpenAccess],
+                ].map(([label, ok]) => (
+                  <span key={label as string} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${ok ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' : 'bg-ink-100 dark:bg-ink-800 text-ink-400 dark:text-ink-500 border-ink-200 dark:border-ink-700'}`}>
+                    {ok ? <Check className="w-3 h-3" /> : <XCircle className="w-3 h-3" />} {label as string}
+                  </span>
+                ))}
+                {result.source.sources.map((s) => (
+                  <span key={s} className="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">Matched in {s}</span>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
                 <SaveToProject source={result.source} />
+                <button onClick={() => copyText('apa', formatCitation(result.source!, 'apa'))} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 text-sm font-bold text-ink-700 dark:text-ink-200 hover:border-brand-400 transition-colors">
+                  {copied === 'apa' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />} {copied === 'apa' ? 'Copied!' : 'Copy APA citation'}
+                </button>
+                <button onClick={() => copyText('bib', bibtex(result.source!))} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 text-sm font-bold text-ink-700 dark:text-ink-200 hover:border-brand-400 transition-colors">
+                  {copied === 'bib' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />} {copied === 'bib' ? 'Copied!' : 'Copy BibTeX'}
+                </button>
               </div>
             </div>
           )}
@@ -221,6 +263,17 @@ export default function CheckScreen() {
           )}
         </div>
       )}
+      {history.length > 0 && !loading && (
+        <div className="space-y-2">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-ink-400 dark:text-ink-500 uppercase tracking-wide"><History className="w-3.5 h-3.5" /> Recent checks</p>
+          <div className="flex flex-wrap gap-2">
+            {history.map((h) => (
+              <button key={h} onClick={() => { setBatchMode(false); setQuery(h); }} className="max-w-full truncate px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 text-ink-500 dark:text-ink-400 hover:border-brand-400 transition-colors">{h}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Batch results */}
       {batchMode && batchResults.length > 0 && (
         <div className="space-y-3 animate-fade-up">
