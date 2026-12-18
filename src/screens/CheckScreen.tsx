@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks, Copy, Check, History, Database, FileSearch, BadgeCheck, ShieldCheck, Zap, BookOpen, FolderOpen, Sparkles, Globe } from 'lucide-react';
+import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks, Copy, Check, History, Database, FileSearch, BadgeCheck, BookOpen, FolderOpen, Globe } from 'lucide-react';
 import { checkReference } from '@/lib/api';
 import type { CheckResult } from '@/lib/types';
 import SourceCard from '@/components/SourceCard';
