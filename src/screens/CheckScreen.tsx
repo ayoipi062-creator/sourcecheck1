@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks, Copy, Check, History } from 'lucide-react';
+import { ShieldCheck, Loader2, AlertTriangle, CheckCircle2, XCircle, Info, Sparkles, ArrowRight, Zap, ListChecks, Copy, Check, History, Database, FileSearch, BadgeCheck } from 'lucide-react';
 import { checkReference } from '@/lib/api';
 import type { CheckResult } from '@/lib/types';
 import SourceCard from '@/components/SourceCard';
@@ -106,14 +106,17 @@ export default function CheckScreen() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <div className="text-center pt-4 pb-2">
+      <div className="relative overflow-hidden text-center rounded-[2rem] px-5 py-10 sm:px-10 bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-500 shadow-glow">
+        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-emerald-300/20 blur-2xl" />
+        <div className="relative">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 shadow-glow mb-4 animate-scale-in">
           <ShieldCheck className="w-8 h-8 text-white" />
         </div>
-        <h1 className="text-3xl font-extrabold text-ink-900 dark:text-ink-100 tracking-tight">
+        <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
           Is this reference real?
         </h1>
-        <p className="text-base text-ink-500 dark:text-ink-400 mt-2 max-w-md mx-auto leading-relaxed">
+        <p className="text-base sm:text-lg text-emerald-50/90 mt-3 max-w-xl mx-auto leading-relaxed">
           Paste one citation — or your whole reference list. We check each one against real research databases and flag the ones that don't exist.
         </p>
         <div className="flex items-center justify-center gap-2 mt-4">
@@ -124,10 +127,19 @@ export default function CheckScreen() {
             Free & instant
           </span>
         </div>
-        <p className="text-xs text-ink-400 dark:text-ink-500 mt-3">Checked against Crossref · OpenAlex · Semantic Scholar · Unpaywall — 250M+ real papers</p>
+        <p className="text-xs text-emerald-50/80 mt-4 font-semibold">Checked against Crossref · OpenAlex · Semantic Scholar · Unpaywall — 250M+ real papers</p>
         <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
-          <button onClick={() => { setBatchMode(false); setQuery('10.1038/171737a0'); }} className="px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 text-ink-600 dark:text-ink-300 hover:border-brand-400 transition-colors">Try a real DOI</button>
-          <button onClick={() => { setBatchMode(false); setQuery('Johnson, M. (2024). The secret effects of moonlight on student grades. Journal of Imaginary Studies. 10.9999/fake123'); }} className="px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 text-ink-600 dark:text-ink-300 hover:border-red-400 transition-colors">Try a fake citation</button>
+          <button onClick={() => { setBatchMode(false); setQuery('10.1038/171737a0'); }} className="px-3.5 py-2 rounded-full text-xs font-bold bg-white/95 border-2 border-transparent text-ink-700 hover:border-brand-300 transition-colors">Try a real DOI</button>
+          <button onClick={() => { setBatchMode(false); setQuery('Johnson, M. (2024). The secret effects of moonlight on student grades. Journal of Imaginary Studies. 10.9999/fake123'); }} className="px-3.5 py-2 rounded-full text-xs font-bold bg-white/95 border-2 border-transparent text-ink-700 hover:border-red-400 transition-colors">Try a fake citation</button>
+        </div>
+        <div className="grid grid-cols-3 gap-3 max-w-lg mx-auto mt-8">
+          {[['250M+','real papers'],['4','databases'],['Free','no sign-up']].map(([n,l]) => (
+            <div key={l} className="rounded-2xl bg-white/10 backdrop-blur px-3 py-3 border border-white/20">
+              <p className="text-xl sm:text-2xl font-extrabold text-white">{n}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-50/80">{l}</p>
+            </div>
+          ))}
+        </div>
         </div>
       </div>
 
@@ -263,6 +275,24 @@ export default function CheckScreen() {
           )}
         </div>
       )}
+      {!result && batchResults.length === 0 && !loading && (
+        <div className="grid sm:grid-cols-3 gap-3">
+          {[
+            { icon: FileSearch, title: '1. Paste it', text: 'One citation, a DOI, or your whole reference list from your essay or an AI tool.' },
+            { icon: Database, title: '2. We check real databases', text: 'Crossref, OpenAlex, Semantic Scholar and Unpaywall — never AI guesses.' },
+            { icon: BadgeCheck, title: '3. Submit with confidence', text: 'Found, partial or not found — with match details and a clean citation to copy.' },
+          ].map((s) => (
+            <div key={s.title} className="rounded-3xl bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 p-5 shadow-soft hover:shadow-card hover:-translate-y-0.5 transition-all">
+              <div className="w-11 h-11 rounded-2xl bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center mb-3">
+                <s.icon className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+              </div>
+              <p className="font-extrabold text-ink-900 dark:text-ink-100">{s.title}</p>
+              <p className="text-sm text-ink-500 dark:text-ink-400 mt-1 leading-relaxed">{s.text}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
       {history.length > 0 && !loading && (
         <div className="space-y-2">
           <p className="flex items-center gap-1.5 text-xs font-bold text-ink-400 dark:text-ink-500 uppercase tracking-wide"><History className="w-3.5 h-3.5" /> Recent checks</p>
