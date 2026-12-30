@@ -41,14 +41,14 @@ export default function ProjectsScreen({ projectId }: Props) {
           </div>
           <button
             onClick={() => setShowNew(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white text-sm font-bold shadow-lift hover:shadow-glow transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-soft hover:shadow-soft transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" /> New
           </button>
         </div>
 
         {showNew && (
-          <div className="flex gap-2 p-4 rounded-2xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-soft animate-fade-down">
+          <div className="flex gap-2 p-4 rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-soft animate-fade-down">
             <input
               autoFocus
               value={newName}
@@ -62,7 +62,7 @@ export default function ProjectsScreen({ projectId }: Props) {
                 }
               }}
               placeholder="Project name (e.g. Climate thesis)"
-              className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900 text-sm text-ink-900 dark:text-ink-100 focus:outline-none focus:border-brand-500 transition-colors"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900 text-sm text-ink-900 dark:text-ink-100 focus:outline-none focus:border-brand-500 transition-colors"
             />
             <button
               onClick={() => {
@@ -88,7 +88,7 @@ export default function ProjectsScreen({ projectId }: Props) {
 
         {projects.length === 0 && !showNew ? (
           <div className="text-center py-20 animate-fade-in">
-            <div className="w-20 h-20 rounded-3xl bg-ink-100 dark:bg-ink-800 flex items-center justify-center mx-auto mb-4">
+            <div className="w-20 h-20 rounded-xl bg-ink-100 dark:bg-ink-800 flex items-center justify-center mx-auto mb-4">
               <FolderOpen className="w-10 h-10 text-ink-300 dark:text-ink-600" />
             </div>
             <p className="text-ink-400 dark:text-ink-500 font-medium">No projects yet</p>
@@ -100,7 +100,7 @@ export default function ProjectsScreen({ projectId }: Props) {
               <button
                 key={p.id}
                 onClick={() => (window.location.hash = `/projects/${p.id}`)}
-                className="w-full text-left p-5 rounded-2xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-soft hover:shadow-card hover:border-brand-400 dark:hover:border-brand-600 hover:-translate-y-0.5 transition-all duration-200 animate-fade-up group"
+                className="w-full text-left p-5 rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-soft hover:shadow-card hover:border-brand-400 dark:hover:border-brand-600 hover:-translate-y-0.5 transition-all duration-200 animate-fade-up group"
                 style={{ animationDelay: `${i * 0.06}s` }}
               >
                 <div className="flex items-center justify-between">
@@ -159,7 +159,7 @@ export default function ProjectsScreen({ projectId }: Props) {
 
       {project.sources.length === 0 ? (
         <div className="text-center py-20 animate-fade-in">
-          <div className="w-16 h-16 rounded-2xl bg-ink-100 dark:bg-ink-800 flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-xl bg-ink-100 dark:bg-ink-800 flex items-center justify-center mx-auto mb-4">
             <FolderOpen className="w-8 h-8 text-ink-300 dark:text-ink-600" />
           </div>
           <p className="text-ink-400 dark:text-ink-500 font-medium">No sources saved yet</p>
@@ -225,7 +225,7 @@ function SourceDetail({
 
   return (
     <div
-      className="rounded-2xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-soft hover:shadow-card transition-shadow overflow-hidden animate-fade-up"
+      className="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 shadow-soft hover:shadow-card transition-shadow overflow-hidden animate-fade-up"
       style={{ animationDelay: `${Math.min(index * 0.06, 0.4)}s` }}
     >
       {/* Source header */}
@@ -338,7 +338,7 @@ function SourceDetail({
               onBlur={saveNotes}
               rows={3}
               placeholder="Write your thoughts about this source..."
-              className="w-full px-3.5 py-3 rounded-xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900 text-sm text-ink-900 dark:text-ink-100 focus:outline-none focus:border-brand-500 transition-colors resize-none placeholder:text-ink-300 dark:placeholder:text-ink-500"
+              className="w-full px-3.5 py-3 rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900 text-sm text-ink-900 dark:text-ink-100 focus:outline-none focus:border-brand-500 transition-colors resize-none placeholder:text-ink-300 dark:placeholder:text-ink-500"
             />
           </div>
         )}

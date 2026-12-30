@@ -19,10 +19,10 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(180deg,#ecfdf5 0%,#f8fafc 420px,#f8fafc 100%);
+  background-color: #f6f8f7;
 }
 html.dark body {
-  background: linear-gradient(180deg,#022c22 0%,#0f172a 420px,#0f172a 100%);
+  background-color: #0f172a;
 }
 
 /* Keep tap targets large on low-end phones */
@@ -48,12 +48,12 @@ button, a {
 
 /* Selection color */
 ::selection {
-  background-color: rgba(13, 148, 136, 0.15);
-  color: #0f766e;
+  background-color: rgba(20, 83, 45, 0.14);
+  color: #14532d;
 }
 html.dark ::selection {
-  background-color: rgba(20, 184, 166, 0.25);
-  color: #5eead4;
+  background-color: rgba(74, 138, 99, 0.3);
+  color: #8fbc9c;
 }
 
 /* Shimmer skeleton */
@@ -70,7 +70,7 @@ html.dark .skeleton {
 
 /* Smooth focus ring for accessibility */
 *:focus-visible {
-  outline: 2px solid #14b8a6;
+  outline: 2px solid #1e6b45;
   outline-offset: 2px;
 }
 

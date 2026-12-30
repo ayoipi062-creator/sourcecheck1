@@ -6,16 +6,16 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          300: '#5eead4',
-          400: '#2dd4bf',
-          500: '#14b8a6',
-          600: '#0d9488',
-          700: '#0f766e',
-          800: '#115e59',
-          900: '#134e4a',
+          50: '#f2f7f3',
+          100: '#e3efe6',
+          200: '#c2dcc9',
+          300: '#8fbc9c',
+          400: '#4a8a63',
+          500: '#1e6b45',
+          600: '#175c3a',
+          700: '#14532d',
+          800: '#0f4023',
+          900: '#0a2e19',
         },
         ink: {
           50: '#f8fafc',
@@ -38,8 +38,8 @@ export default {
       boxShadow: {
         'soft': '0 1px 2px 0 rgba(0,0,0,0.04), 0 2px 8px -2px rgba(0,0,0,0.06)',
         'card': '0 1px 3px 0 rgba(0,0,0,0.05), 0 4px 16px -4px rgba(0,0,0,0.08)',
-        'lift': '0 4px 12px -2px rgba(0,0,0,0.08), 0 12px 32px -8px rgba(13,148,136,0.12)',
-        'glow': '0 0 0 1px rgba(13,148,136,0.1), 0 8px 24px -8px rgba(13,148,136,0.25)',
+        'lift': '0 4px 12px -2px rgba(0,0,0,0.08), 0 12px 32px -8px rgba(20,83,45,0.12)',
+        'glow': '0 0 0 1px rgba(20,83,45,0.1), 0 8px 24px -8px rgba(20,83,45,0.25)',
       },
       animation: {
         'fade-in': 'fadeIn 0.4s ease-out',

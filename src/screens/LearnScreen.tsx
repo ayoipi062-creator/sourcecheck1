@@ -184,7 +184,7 @@ export default function LearnScreen() {
     <div className="space-y-6">
       {/* Hero */}
       <div className="text-center pt-4 pb-2">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 shadow-glow mb-4 animate-scale-in">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-brand-700 shadow-soft mb-4 animate-scale-in">
           <GraduationCap className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-3xl font-extrabold text-ink-900 dark:text-ink-100 tracking-tight">
@@ -227,7 +227,7 @@ export default function LearnScreen() {
             <button
               key={s.id}
               onClick={() => setActiveStep(s.id)}
-              className={`flex items-center gap-2 p-3 rounded-xl border-2 text-left transition-all duration-200 ${
+              className={`flex items-center gap-2 p-3 rounded-xl border text-left transition-all duration-200 ${
                 active
                   ? 'border-brand-500 dark:border-brand-500 bg-brand-50 dark:bg-brand-900/30 shadow-soft'
                   : done
@@ -255,11 +255,11 @@ export default function LearnScreen() {
       </div>
 
       {/* Active step content */}
-      <div key={activeStep} className="bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 rounded-2xl shadow-soft overflow-hidden animate-fade-up">
+      <div key={activeStep} className="bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 rounded-xl shadow-soft overflow-hidden animate-fade-up">
         {/* Header */}
         <div className="p-6 bg-gradient-to-br from-brand-50/80 dark:from-brand-900/20 to-transparent border-b border-ink-100 dark:border-ink-700">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shrink-0 shadow-glow">
+            <div className="w-12 h-12 rounded-xl bg-brand-700 hover:bg-brand-800 flex items-center justify-center shrink-0 shadow-soft">
               <step.icon className="w-6 h-6 text-white" />
             </div>
             <div className="flex-1">
@@ -382,14 +382,14 @@ export default function LearnScreen() {
           {isLast ? (
             <a
               href="#/check"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lift hover:shadow-glow transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-soft hover:shadow-soft transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
             >
               <ShieldCheck className="w-4 h-4" /> Start checking
             </a>
           ) : (
             <button
               onClick={() => setActiveStep(activeStep + 1)}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lift hover:shadow-glow transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-soft hover:shadow-soft transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
             >
               Next <ArrowRight className="w-4 h-4" />
             </button>
@@ -399,7 +399,7 @@ export default function LearnScreen() {
 
       {/* Quick reference card */}
       {activeStep === 6 && (
-        <div className="bg-white dark:bg-ink-800 border-2 border-ink-200 dark:border-ink-700 rounded-2xl p-6 shadow-soft animate-fade-up" style={{ animationDelay: '0.3s' }}>
+        <div className="bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 rounded-xl p-6 shadow-soft animate-fade-up" style={{ animationDelay: '0.3s' }}>
           <h3 className="font-bold text-ink-900 dark:text-ink-100 mb-4 flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-brand-600 dark:text-brand-400" /> Quick reference: the whole workflow
           </h3>

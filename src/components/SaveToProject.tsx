@@ -52,7 +52,7 @@ export default function SaveToProject({ source, onSaved }: Props) {
       onClick={() => setOpen(false)}
     >
       <div
-        className="bg-white dark:bg-ink-800 rounded-3xl w-full max-w-md p-6 shadow-lift animate-slide-up"
+        className="bg-white dark:bg-ink-800 rounded-xl w-full max-w-md p-6 shadow-soft animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
@@ -72,7 +72,7 @@ export default function SaveToProject({ source, onSaved }: Props) {
               <button
                 key={p.id}
                 onClick={() => saveToExisting(p.id)}
-                className="w-full text-left px-4 py-3 rounded-xl border-2 border-ink-200 dark:border-ink-700 hover:border-brand-400 dark:hover:border-brand-600 hover:bg-brand-50/50 dark:hover:bg-brand-900/20 transition-all duration-200 flex items-center justify-between group"
+                className="w-full text-left px-4 py-3 rounded-xl border border-ink-200 dark:border-ink-700 hover:border-brand-400 dark:hover:border-brand-600 hover:bg-brand-50/50 dark:hover:bg-brand-900/20 transition-all duration-200 flex items-center justify-between group"
               >
                 <span className="font-bold text-sm text-ink-700 dark:text-ink-200 group-hover:text-brand-700 dark:group-hover:text-brand-400">{p.name}</span>
                 <span className="text-xs font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/40 px-2 py-0.5 rounded-full border border-brand-200 dark:border-brand-800">
@@ -91,7 +91,7 @@ export default function SaveToProject({ source, onSaved }: Props) {
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && createAndSave()}
               placeholder="Project name (e.g. Climate thesis)"
-              className="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900 text-sm text-ink-900 dark:text-ink-100 focus:outline-none focus:border-brand-500 transition-colors placeholder:text-ink-300 dark:placeholder:text-ink-500"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900 text-sm text-ink-900 dark:text-ink-100 focus:outline-none focus:border-brand-500 transition-colors placeholder:text-ink-300 dark:placeholder:text-ink-500"
             />
             <button
               onClick={createAndSave}

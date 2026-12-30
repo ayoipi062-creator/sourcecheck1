@@ -10,7 +10,7 @@ export default function SourceCard({ source, compact }: Props) {
   const link = source.openAccessUrl || source.url;
 
   return (
-    <div className="rounded-2xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 p-5 shadow-soft hover:shadow-card transition-shadow">
+    <div className="rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 p-5 shadow-soft hover:shadow-card transition-shadow">
       <div className="flex items-start gap-2">
         <div className="flex-1 min-w-0">
           <h3 className="font-bold text-ink-900 dark:text-ink-100 leading-snug">{source.title}</h3>

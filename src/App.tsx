@@ -25,12 +25,11 @@ function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'light';
   const stored = localStorage.getItem('sc-theme');
   if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light'; // Style B light is the default; dark remains a user toggle
 }
 
 export default function App() {
   const [nav, setNav] = useState(parseHash());
-  const [scrolled, setScrolled] = useState(false);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
@@ -52,20 +51,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setScrolled(window.scrollY > 8);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const go = useCallback((route: Route, param?: string) => {
     window.location.hash = param ? `/${route}/${param}` : `/${route}`;
@@ -83,98 +68,66 @@ export default function App() {
   const current = links.find((l) => l.route === nav.route)?.route ?? null;
 
   return (
-    <div className="min-h-screen bg-ink-50 dark:bg-ink-900 text-ink-900 dark:text-ink-100 flex flex-col transition-colors duration-300">
-      {/* Top bar */}
-      <header
-        className={`sticky top-0 z-30 transition-all duration-300 ${
-          scrolled
-            ? 'bg-white/85 dark:bg-ink-900/85 backdrop-blur-xl border-b border-ink-200/60 dark:border-ink-700/60 shadow-soft'
-            : 'bg-white/60 dark:bg-ink-900/60 backdrop-blur-md border-b border-transparent'
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
-          <button
-            onClick={() => go('check')}
-            className="flex items-center gap-2 font-extrabold text-lg text-brand-700 dark:text-brand-400 shrink-0 group"
-            aria-label="SourceCheck home"
-          >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-glow group-hover:scale-105 transition-transform">
+    <div className="min-h-screen bg-[#f6f8f7] dark:bg-ink-900 text-ink-900 dark:text-ink-100 lg:flex transition-colors duration-300">
+      {/* Sidebar (desktop) / top bar (mobile) — Style B light clean */}
+      <aside className="lg:sticky lg:top-0 lg:h-screen lg:w-64 shrink-0 bg-white dark:bg-ink-900 border-b lg:border-b-0 lg:border-r border-ink-200 dark:border-ink-700 flex lg:flex-col">
+        <div className="flex lg:flex-col items-center lg:items-stretch gap-2 lg:gap-0 px-4 lg:px-5 h-16 lg:h-auto lg:py-6 w-full">
+          <button onClick={() => go('check')} className="flex items-center gap-2.5 shrink-0 text-left" aria-label="SourceCheck home">
+            <span className="w-9 h-9 rounded-lg bg-brand-700 flex items-center justify-center">
               <BookOpen className="w-5 h-5 text-white" />
-            </div>
-            <span className="tracking-tight">SourceCheck</span>
+            </span>
+            <span>
+              <span className="block font-extrabold text-[17px] leading-tight tracking-tight text-ink-900 dark:text-ink-100">SourceCheck</span>
+              <span className="hidden lg:block text-xs text-ink-500 dark:text-ink-400">Verify references</span>
+            </span>
           </button>
-          <nav className="flex items-center gap-1 ml-auto">
+          <nav className="flex lg:flex-col items-center lg:items-stretch gap-1 ml-auto lg:ml-0 lg:mt-8" aria-label="Main">
             {links.map((l) => {
               const Icon = l.icon;
               const active = current === l.route;
               return (
-                <button
-                  key={l.route}
-                  onClick={() => go(l.route)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                    active
-                      ? 'bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-brand-300 shadow-soft'
-                      : 'text-ink-500 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-800 hover:text-ink-700 dark:hover:text-ink-200'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 transition-transform ${active ? 'scale-110' : ''}`} />
+                <button key={l.route} onClick={() => go(l.route)} aria-current={active ? 'page' : undefined}
+                  className={`flex items-center gap-2.5 px-3 py-2 lg:py-2.5 rounded-lg text-sm font-semibold transition-colors ${active ? 'bg-brand-50 dark:bg-brand-900/40 text-brand-800 dark:text-brand-300 lg:border-l-[3px] lg:border-brand-700 lg:rounded-l-none' : 'text-ink-600 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-800 hover:text-ink-900 dark:hover:text-ink-100'}`}>
+                  <Icon className="w-4 h-4 shrink-0" />
                   <span className="hidden sm:inline">{l.label}</span>
                 </button>
               );
             })}
-            <button
-              onClick={() => go('support')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold ml-1 transition-all duration-200 ${
-                nav.route === 'support'
-                  ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-400 shadow-soft'
-                  : 'text-rose-500 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-600 dark:hover:text-rose-400'
-              }`}
-            >
-              <Heart className={`w-4 h-4 transition-transform ${nav.route === 'support' ? 'scale-110' : ''}`} fill={nav.route === 'support' ? 'currentColor' : 'none'} />
+            <button onClick={() => go('support')}
+              className={`flex items-center gap-2.5 px-3 py-2 lg:py-2.5 rounded-lg text-sm font-semibold transition-colors ${nav.route === 'support' ? 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400' : 'text-ink-600 dark:text-ink-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 hover:text-rose-600'}`}>
+              <Heart className="w-4 h-4 shrink-0" fill={nav.route === 'support' ? 'currentColor' : 'none'} />
               <span className="hidden sm:inline">Support</span>
             </button>
-            {/* Theme toggle */}
-            <button
-              onClick={toggleTheme}
-              className="flex items-center justify-center w-9 h-9 rounded-xl text-ink-500 dark:text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-800 transition-all duration-200 ml-0.5"
-              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            >
-              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-            </button>
           </nav>
-        </div>
-      </header>
-
-      {/* Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-        <div key={nav.route + (nav.param ?? '')} className="animate-fade-up">
-          {nav.route === 'check' && <CheckScreen />}
-          {nav.route === 'search' && <SearchScreen />}
-          {nav.route === 'projects' && <ProjectsScreen />}
-          {nav.route === 'project' && nav.param && <ProjectsScreen projectId={nav.param} />}
-          {nav.route === 'learn' && <LearnScreen />}
-          {nav.route === 'support' && <SupportScreen />}
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-ink-200/60 dark:border-ink-700/60 bg-white/50 dark:bg-ink-900/50 backdrop-blur-sm transition-colors duration-300">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-ink-400 dark:text-ink-500">
-            <BookOpen className="w-4 h-4 text-brand-500" />
-            <span>Citations from verified databases — never from AI guesses.</span>
+          <div className="hidden lg:block mt-auto pt-6 border-t border-ink-100 dark:border-ink-800">
+            <p className="text-xs leading-relaxed text-ink-500 dark:text-ink-400">Citations from verified databases — never from AI guesses. Free for students, everywhere.</p>
+            <button onClick={toggleTheme} className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-ink-500 dark:text-ink-400 hover:text-brand-700 dark:hover:text-brand-300" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
+              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />} {theme === 'light' ? 'Dark mode' : 'Light mode'}
+            </button>
           </div>
-          <div className="flex items-center gap-4 text-xs text-ink-400 dark:text-ink-500">
-            <span>Free for students, everywhere.</span>
-            <a
-              href="#/support"
-              className="inline-flex items-center gap-1 text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 font-medium transition-colors"
-            >
-              <Heart className="w-3.5 h-3.5" fill="currentColor" /> Support us
-            </a>
-          </div>
+          <button onClick={toggleTheme} className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg text-ink-500 hover:bg-ink-100 dark:hover:bg-ink-800" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
+            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
         </div>
-      </footer>
+      </aside>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-8 py-8 lg:py-12">
+          <div key={nav.route + (nav.param ?? '')} className="animate-fade-up">
+            {nav.route === 'check' && <CheckScreen />}
+            {nav.route === 'search' && <SearchScreen />}
+            {nav.route === 'projects' && <ProjectsScreen />}
+            {nav.route === 'project' && nav.param && <ProjectsScreen projectId={nav.param} />}
+            {nav.route === 'learn' && <LearnScreen />}
+            {nav.route === 'support' && <SupportScreen />}
+          </div>
+        </main>
+        <footer className="border-t border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900">
+          <div className="max-w-4xl mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-500 dark:text-ink-400">
+            <span>SourceCheck — checked against Crossref + OpenAlex.</span>
+            <a href="#/support" className="inline-flex items-center gap-1 text-rose-500 hover:text-rose-600 font-medium"><Heart className="w-3.5 h-3.5" fill="currentColor" /> Support us</a>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

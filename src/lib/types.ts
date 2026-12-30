@@ -45,7 +45,7 @@ export interface Project {
   sources: SavedSource[];
 }
 
-export type CitationStyle = 'apa' | 'mla' | 'chicago';
+export type CitationStyle = 'apa' | 'mla' | 'chicago' | 'harvard' | 'vancouver';
 
 export interface AiSummaryResult {
   summary: string;

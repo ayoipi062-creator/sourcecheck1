@@ -29,7 +29,7 @@ export default function SearchScreen() {
   return (
     <div className="space-y-6">
       <div className="text-center pt-4 pb-2">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 shadow-glow mb-4 animate-scale-in">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-brand-700 shadow-soft mb-4 animate-scale-in">
           <FileSearch className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-3xl font-extrabold text-ink-900 dark:text-ink-100 tracking-tight">
@@ -53,13 +53,13 @@ export default function SearchScreen() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && onSearch()}
             placeholder="e.g. climate change adaptation agriculture"
-            className="w-full pl-10 pr-4 py-3.5 rounded-2xl border-2 border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 text-sm text-ink-900 dark:text-ink-100 transition-all duration-200 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100 dark:focus:ring-brand-900/40 shadow-soft placeholder:text-ink-300 dark:placeholder:text-ink-500"
+            className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-800 text-sm text-ink-900 dark:text-ink-100 transition-all duration-200 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100 dark:focus:ring-brand-900/40 shadow-soft placeholder:text-ink-300 dark:placeholder:text-ink-500"
           />
         </div>
         <button
           onClick={onSearch}
           disabled={loading || !query.trim()}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold text-sm shadow-lift hover:shadow-glow disabled:opacity-40 disabled:shadow-none transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-soft hover:shadow-soft disabled:opacity-40 disabled:shadow-none transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shrink-0"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
           <span className="hidden sm:inline">{loading ? 'Searching...' : 'Search'}</span>
@@ -67,7 +67,7 @@ export default function SearchScreen() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-300 text-sm border border-red-200 dark:border-red-800 animate-fade-down">
+        <div className="flex items-start gap-2.5 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-300 text-sm border border-red-200 dark:border-red-800 animate-fade-down">
           <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0" />
           <span>{error}</span>
         </div>
@@ -76,7 +76,7 @@ export default function SearchScreen() {
       {loading && (
         <div className="space-y-3 animate-fade-in">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-32 rounded-2xl skeleton" style={{ animationDelay: `${i * 0.1}s` }} />
+            <div key={i} className="h-32 rounded-xl skeleton" style={{ animationDelay: `${i * 0.1}s` }} />
           ))}
         </div>
       )}

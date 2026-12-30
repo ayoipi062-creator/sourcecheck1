@@ -24,14 +24,16 @@ export default function CitationMaker({ source }: Props) {
     { id: 'apa', label: 'APA' },
     { id: 'mla', label: 'MLA' },
     { id: 'chicago', label: 'Chicago' },
+    { id: 'harvard', label: 'Harvard' },
+    { id: 'vancouver', label: 'Vancouver' },
   ];
 
   return (
-    <div className="rounded-2xl border-2 border-ink-200 dark:border-ink-700 p-4 bg-ink-50/50 dark:bg-ink-900/50">
+    <div className="rounded-xl border border-ink-200 dark:border-ink-700 p-4 bg-ink-50/50 dark:bg-ink-900/50">
       <div className="flex items-center gap-2 mb-3">
         <FileText className="w-4 h-4 text-ink-400 dark:text-ink-500" />
         <span className="text-sm font-bold text-ink-700 dark:text-ink-200">Citation</span>
-        <div className="ml-auto flex gap-1">
+        <div className="ml-auto flex flex-wrap gap-1 justify-end">
           {styles.map((s) => (
             <button
               key={s.id}
